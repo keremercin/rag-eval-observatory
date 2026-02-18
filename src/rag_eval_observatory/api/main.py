@@ -64,14 +64,6 @@ def run_eval(req: EvalRunRequest) -> dict:
     return api_response(data=record)
 
 
-@app.get("/v1/eval/{run_id}")
-def get_eval_run(run_id: str) -> dict:
-    run = RUNS.get(run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
-    return api_response(data=run)
-
-
 @app.get("/v1/eval/summary")
 def get_eval_summary() -> dict:
     if not RUNS:
@@ -89,3 +81,11 @@ def get_eval_summary() -> dict:
     n = len(RUNS)
     avg = {k: round(v / n, 4) for k, v in avg.items()}
     return api_response(data={"total_runs": n, "scenarios": scenario_counts, "avg_metrics": avg})
+
+
+@app.get("/v1/eval/{run_id}")
+def get_eval_run(run_id: str) -> dict:
+    run = RUNS.get(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return api_response(data=run)
