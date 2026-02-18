@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "project": "rag-eval-observatory",
+  "generated_at": "2026-02-18T00:00:00Z",
+  "scenarios": {
+    "legal": {
+      "precision_at_k": 0.3333,
+      "recall_at_k": 1.0,
+      "mrr": 0.8333,
+      "answer_relevance": 0.7778
+    },
+    "support": {
+      "precision_at_k": 0.3333,
+      "recall_at_k": 1.0,
+      "mrr": 0.8333,
+      "answer_relevance": 0.7778
+    }
+  }
+}
