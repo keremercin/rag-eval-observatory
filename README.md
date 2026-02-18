@@ -14,6 +14,7 @@ Most RAG projects demo answers but do not provide repeatable evaluation evidence
 - Datasets: legal + support (`src/rag_eval_observatory/datasets.py`)
 - Evaluation engine: `src/rag_eval_observatory/evaluate.py`
 - Error taxonomy: `src/rag_eval_observatory/taxonomy.py`
+- Persistence: SQLite run store (`src/rag_eval_observatory/db.py`)
 
 See `docs/ARCHITECTURE.md`.
 
@@ -22,7 +23,13 @@ See `docs/ARCHITECTURE.md`.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .[dev]
+python scripts/init_db.py
 uvicorn rag_eval_observatory.api.main:app --reload --port 8800
+```
+
+Optional DB path override:
+```bash
+export RAG_EVAL_DB_PATH=data/runs.db
 ```
 
 ## API Spec
@@ -55,7 +62,6 @@ Benchmark artifacts:
 Provides retrieval metrics (`precision@k`, `recall@k`, `mrr`) and answer relevance with explicit failure buckets.
 
 ## Limitations
-- In-memory run store (no persistent DB)
 - Heuristic answer relevance scoring
 - Limited built-in scenarios (legal/support)
 

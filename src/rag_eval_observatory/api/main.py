@@ -6,12 +6,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from rag_eval_observatory.db import get_run, init_db, insert_run, list_runs
 from rag_eval_observatory.datasets import load_dataset
 from rag_eval_observatory.evaluate import evaluate_samples
 from rag_eval_observatory.response import APP_VERSION, api_response
 
 app = FastAPI(title="RAG Eval Observatory", version=APP_VERSION)
-RUNS: dict[str, dict] = {}
+init_db()
 
 
 class EvalRunRequest(BaseModel):
@@ -60,32 +61,33 @@ def run_eval(req: EvalRunRequest) -> dict:
         "created_at": datetime.now(timezone.utc).isoformat(),
         **out,
     }
-    RUNS[run_id] = record
+    insert_run(record)
     return api_response(data=record)
 
 
 @app.get("/v1/eval/summary")
 def get_eval_summary() -> dict:
-    if not RUNS:
+    runs = list_runs()
+    if not runs:
         return api_response(data={"total_runs": 0, "scenarios": {}, "avg_metrics": {}})
 
     scenario_counts: dict[str, int] = {}
     avg = {"precision_at_k": 0.0, "recall_at_k": 0.0, "mrr": 0.0, "answer_relevance": 0.0}
 
-    for run in RUNS.values():
+    for run in runs:
         scenario = run["scenario"]
         scenario_counts[scenario] = scenario_counts.get(scenario, 0) + 1
         for k in avg:
             avg[k] += run["metrics"][k]
 
-    n = len(RUNS)
+    n = len(runs)
     avg = {k: round(v / n, 4) for k, v in avg.items()}
     return api_response(data={"total_runs": n, "scenarios": scenario_counts, "avg_metrics": avg})
 
 
 @app.get("/v1/eval/{run_id}")
 def get_eval_run(run_id: str) -> dict:
-    run = RUNS.get(run_id)
+    run = get_run(run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
     return api_response(data=run)

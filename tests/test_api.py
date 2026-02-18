@@ -1,10 +1,21 @@
+import pytest
 from fastapi.testclient import TestClient
 
-from rag_eval_observatory.api.main import RUNS, app
+from rag_eval_observatory.api.main import app
+from rag_eval_observatory.db import clear_runs, init_db
+
+
+@pytest.fixture(autouse=True)
+def _db_isolation(tmp_path, monkeypatch):
+    db_path = tmp_path / "runs.db"
+    monkeypatch.setenv("RAG_EVAL_DB_PATH", str(db_path))
+    init_db()
+    clear_runs()
+    yield
+    clear_runs()
 
 
 def _client() -> TestClient:
-    RUNS.clear()
     return TestClient(app)
 
 
