@@ -4,10 +4,10 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)
 
-RAG evaluation harness with API endpoints, scenario datasets, and failure taxonomy for regression tracking.
+Small fixture evaluator for retrieval lists, answer text, and citations. It does not call a live RAG system or run retrieval/generation itself.
 
 ## Problem
-Most RAG projects demo answers but do not provide repeatable evaluation evidence for retrieval and grounding quality.
+This repository provides repeatable calculations over fixed built-in `legal` and `support` examples. It is a code-path demonstration, not evidence of general RAG quality.
 
 ## Architecture
 - API: `src/rag_eval_observatory/api/main.py`
@@ -39,12 +39,12 @@ export RAG_EVAL_DB_PATH=data/runs.db
 - `GET /v1/eval/{run_id}`
 - `GET /v1/eval/summary`
 
-Response envelope:
+Each run stores `evaluation_kind`, `dataset_version`, and `evaluator_version` alongside its metrics. Response envelope:
 ```json
 {
   "status": "ok",
   "data": {},
-  "meta": {"model_version": "0.1.0", "latency_ms": 0},
+  "meta": {"app_version": "0.1.0", "latency_ms": null},
   "error": null
 }
 ```
@@ -59,16 +59,18 @@ Benchmark artifacts:
 - `reports/metrics.json`
 
 ## Results
-Provides retrieval metrics (`precision@k`, `recall@k`, `mrr`) and answer relevance with explicit failure buckets.
+The API evaluates retrieval IDs, reference-answer overlap, and citation IDs already present in the fixed fixtures. It returns `precision@k`, `recall@k`, `mrr`, heuristic answer overlap, and failure buckets. The endpoint does not send queries to a RAG system, and its scores do not measure that system's behavior.
 
 ## Limitations
-- Heuristic answer relevance scoring
-- Limited built-in scenarios (legal/support)
+- Fixed built-in fixture scenarios only (`legal` and `support`)
+- Heuristic token-overlap answer scoring
+- No live retrieval or generation, external-results input, baseline comparison, or threshold enforcement
 
 ## Roadmap
 - Add persistence backend for run history
 - Add LLM-judge optional evaluation mode
-- Add CI regression thresholds against baseline metrics
+- Add external retrieval/answer/citation input with an explicit schema
+- Add baseline comparison and threshold enforcement before using regression-gate language
 
 ## Docs
 - `docs/ARCHITECTURE.md`

@@ -1,3 +1,5 @@
+DATASET_VERSION = "built-in-fixtures-v1"
+
 LEGAL_DATASET = [
     {
         "query": "What is the payment deadline?",

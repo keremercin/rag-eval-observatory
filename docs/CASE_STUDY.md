@@ -1,14 +1,7 @@
-# Case Study
+# Fixture Evaluator Example
 
-## Goal
-Provide an affordable, reproducible harness to evaluate RAG quality without expensive infra.
+This is a code demonstration, not a customer case study or a live RAG-system evaluation.
 
-## Scenarios
-- Legal document QA
-- Customer support summarization QA
+The API loads fixed `legal` or `support` rows with prefilled retrieval IDs, answers, references, and citation IDs. It calculates retrieval metrics, token-overlap answer relevance, and failure buckets from those fixtures. It does not call a retriever or answer generator.
 
-## Key outcomes
-- Unified API for running and retrieving evaluations
-- Retrieval metrics: precision@k, recall@k, MRR
-- Answer-level heuristic: relevance overlap
-- Failure buckets for triage and regression tracking
+Each saved run records the fixture dataset version and evaluator version. No baseline comparison, regression gate, or quality threshold is implemented.

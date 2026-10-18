@@ -1,6 +1,5 @@
 import pytest
 from fastapi.testclient import TestClient
-
 from rag_eval_observatory.api.main import app
 from rag_eval_observatory.db import clear_runs, init_db
 
@@ -40,6 +39,18 @@ def test_run_eval_legal() -> None:
     body = r.json()["data"]
     assert body["scenario"] == "legal"
     assert "metrics" in body
+    assert body["evaluation_kind"] == "built_in_fixture"
+    assert body["dataset_version"] == "built-in-fixtures-v1"
+    assert body["evaluator_version"] == "heuristic-evaluator-v1"
+
+
+def test_response_marks_latency_unmeasured_and_version_as_application():
+    from rag_eval_observatory.response import api_response
+
+    metadata = api_response()["meta"]
+    assert metadata["app_version"] == "0.1.0"
+    assert metadata["latency_ms"] is None
+    assert "model_version" not in metadata
 
 
 def test_run_eval_support() -> None:

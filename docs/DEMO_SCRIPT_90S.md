@@ -12,4 +12,4 @@
 - Call `GET /v1/eval/summary`
 
 ## 75-90s: Hiring close
-"This project demonstrates measurable RAG quality gates and regression-ready evaluation APIs under low budget constraints."
+"This demo runs deterministic metrics over built-in fixtures. It does not call a RAG system, compare a baseline, or enforce a quality gate."

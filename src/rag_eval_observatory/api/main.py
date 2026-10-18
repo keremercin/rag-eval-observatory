@@ -5,10 +5,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-
+from rag_eval_observatory.datasets import DATASET_VERSION, load_dataset
 from rag_eval_observatory.db import get_run, init_db, insert_run, list_runs
-from rag_eval_observatory.datasets import load_dataset
-from rag_eval_observatory.evaluate import evaluate_samples
+from rag_eval_observatory.evaluate import EVALUATOR_VERSION, evaluate_samples
 from rag_eval_observatory.response import APP_VERSION, api_response
 
 app = FastAPI(title="RAG Eval Observatory", version=APP_VERSION)
@@ -26,7 +25,11 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError):
         status_code=422,
         content=api_response(
             status="error",
-            error={"code": "VALIDATION_ERROR", "message": "Invalid request payload", "details": exc.errors()},
+            error={
+                "code": "VALIDATION_ERROR",
+                "message": "Invalid request payload",
+                "details": exc.errors(),
+            },
         ),
     )
 
@@ -35,7 +38,10 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError):
 async def http_exception_handler(_: Request, exc: HTTPException):
     return JSONResponse(
         status_code=exc.status_code,
-        content=api_response(status="error", error={"code": "HTTP_ERROR", "message": str(exc.detail)}),
+        content=api_response(
+            status="error",
+            error={"code": "HTTP_ERROR", "message": str(exc.detail)},
+        ),
     )
 
 
@@ -58,6 +64,9 @@ def run_eval(req: EvalRunRequest) -> dict:
         "run_id": run_id,
         "scenario": req.scenario,
         "top_k": req.top_k,
+        "evaluation_kind": "built_in_fixture",
+        "dataset_version": DATASET_VERSION,
+        "evaluator_version": EVALUATOR_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(),
         **out,
     }

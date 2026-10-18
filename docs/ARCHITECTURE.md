@@ -9,7 +9,9 @@
 
 ## Data flow
 1. Client calls `POST /v1/eval/run` with `scenario` and `top_k`.
-2. Scenario dataset is loaded (legal/support).
-3. Retrieval and answer metrics are computed.
+2. The API loads fixed built-in legal/support fixture rows containing prefilled retrieval IDs, answers, references, and citations.
+3. Deterministic retrieval metrics and heuristic answer overlap are computed from those rows; no RAG system is called.
 4. Failures are bucketed (`hallucination`, `missed_citation`, `stale_context`).
-5. Run result is persisted in SQLite and can be queried by run id.
+5. The fixture dataset and evaluator version are stored in SQLite with each run.
+
+Run history is not a regression gate: there is no baseline comparison or threshold check.

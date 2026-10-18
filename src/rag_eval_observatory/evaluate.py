@@ -2,6 +2,8 @@ from collections import Counter
 
 from rag_eval_observatory.taxonomy import classify_failure
 
+EVALUATOR_VERSION = "heuristic-evaluator-v1"
+
 
 def precision_at_k(retrieved_ids: list[str], relevant_ids: list[str], k: int) -> float:
     top = retrieved_ids[:k]
@@ -36,8 +38,18 @@ def answer_relevance(answer: str, reference: str) -> float:
 def evaluate_samples(samples: list[dict], top_k: int = 3) -> dict:
     if not samples:
         return {
-            "metrics": {"precision_at_k": 0.0, "recall_at_k": 0.0, "mrr": 0.0, "answer_relevance": 0.0},
-            "failure_buckets": {"ok": 0, "hallucination": 0, "missed_citation": 0, "stale_context": 0},
+            "metrics": {
+                "precision_at_k": 0.0,
+                "recall_at_k": 0.0,
+                "mrr": 0.0,
+                "answer_relevance": 0.0,
+            },
+            "failure_buckets": {
+                "ok": 0,
+                "hallucination": 0,
+                "missed_citation": 0,
+                "stale_context": 0,
+            },
             "total_samples": 0,
         }
 
