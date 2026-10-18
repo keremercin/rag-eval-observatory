@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
 from rag_eval_observatory.datasets import DATASET_VERSION, load_dataset
 from rag_eval_observatory.db import get_run, init_db, insert_run, list_runs
 from rag_eval_observatory.evaluate import EVALUATOR_VERSION, evaluate_samples

@@ -25,6 +25,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["rag_eval_observatory"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 addopts = "-q"

@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from rag_eval_observatory.api.main import app
 from rag_eval_observatory.db import clear_runs, init_db
 
